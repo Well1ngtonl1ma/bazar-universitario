@@ -1,0 +1,49 @@
+# =============================================================
+# .htaccess da RAIZ do projeto
+#
+# Usado quando a pasta inteira do projeto fica dentro do diretório
+# público do Apache: InfinityFree (htdocs/) e XAMPP (htdocs/bazar-universitario/).
+#
+# O que faz:
+#   1. bloqueia arquivos ocultos (.env, .git, ...)
+#   2. (opcional) força HTTPS
+#   3. encaminha TUDO, por dentro do servidor, para a pasta public/
+#
+# Por que encaminhamento interno e não redirecionamento (R=302)?
+#   - a URL fica limpa: https://site/login em vez de https://site/public/login
+#   - atrás do proxy do InfinityFree o Apache "acha" que a conexão é http;
+#     um redirecionamento montado por ele trocaria https:// por http://
+#   - config/, src/, sql/ e scripts/ ficam inalcançáveis: qualquer caminho
+#     vira public/<caminho>, onde esses arquivos não existem (resposta 404)
+# =============================================================
+
+Options -Indexes
+DirectoryIndex index.php
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # 1) Arquivos e pastas ocultos (.env, .git, .gitignore...) -> 403 Proibido
+    #    (.well-known fica liberado para validação de certificado SSL)
+    RewriteRule (^|/)\.(?!well-known(/|$)) - [F,L]
+
+    # 2) HTTPS obrigatório (OPCIONAL)
+    #    O sistema já faz isso pelo PHP com FORCE_HTTPS=true no .env.
+    #    Se preferir fazer aqui, tire o "#" das 4 linhas abaixo (código
+    #    recomendado pelo InfinityFree; as três condições evitam o loop):
+    # RewriteCond %{HTTP:X-Forwarded-Proto} !https
+    # RewriteCond %{HTTPS} off
+    # RewriteCond %{HTTP:CF-Visitor} !{"scheme":"https"}
+    # RewriteRule (.*) https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+    # 3) Tudo que não começa com public/ é servido de dentro de public/
+    #    /login          -> public/login            (public/.htaccess -> index.php)
+    #    /assets/css/... -> public/assets/css/...   (arquivo real, servido direto)
+    #    /public/login   -> sem mudança              (links antigos continuam valendo)
+    RewriteRule ^(?!public(?:/|$))(.*)$ public/$1 [L]
+</IfModule>
+
+# Defesa extra caso o mod_rewrite esteja desligado: .env nunca é servido
+<FilesMatch "^\.env">
+    Require all denied
+</FilesMatch>

@@ -1,0 +1,19 @@
+# Credenciais e configuração local (nunca versionar)
+.env
+.env.*
+!.env.example
+
+# Fotos enviadas pelos usuários não vão para o Git
+public/uploads/*
+!public/uploads/.gitkeep
+!public/uploads/.htaccess
+
+# Sistema / editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Backups e pacotes
+*_backup*
+*.zip

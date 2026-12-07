@@ -1,0 +1,23 @@
+# =============================================================
+# Front Controller: toda requisição que não for um arquivo/pasta real
+# é enviada para index.php, mantendo a query string original (QSA).
+# =============================================================
+
+Options -Indexes
+DirectoryIndex index.php
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Arquivos ocultos -> 403 (defesa extra; o .env fica fora de public/)
+    RewriteRule (^|/)\.(?!well-known(/|$)) - [F,L]
+
+    # Arquivos e diretórios existentes (CSS, JS, imagens, uploads) são servidos diretamente
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+
+    # Qualquer outra URL vai para o index.php
+    # QSA = Query String Append (preserva ?categoria=2)
+    # L   = Last (para de processar outras regras)
+    RewriteRule ^ index.php [QSA,L]
+</IfModule>
